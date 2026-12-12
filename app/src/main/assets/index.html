@@ -1,36 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>AI HUB</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:24px;background:#17112f;color:#fff;font-family:Arial,sans-serif}
-h1{text-align:center;margin:12px 0 4px;font-size:32px}p.sub{text-align:center;color:#c8c1df;margin:0 0 24px}
-.tabs{display:flex;gap:10px;margin-bottom:16px}.tabs button{flex:1}
-button{border:0;border-radius:12px;padding:14px;background:#7657e8;color:white;font-weight:bold;font-size:16px}
-button.secondary{background:#352a58}textarea{width:100%;min-height:110px;border:0;border-radius:12px;padding:14px;font-size:16px;resize:vertical}
-#status{color:#d7d0f4;min-height:42px;margin:16px 0;text-align:center}
-#output{width:100%;display:grid;gap:12px}#output img,#output video{width:100%;border-radius:14px;background:#090611}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:22px 18px 34px;background:#17112f;color:#fff;font-family:Arial,sans-serif;max-width:760px;margin-inline:auto}
+h1{text-align:center;margin:8px 0 3px;font-size:32px}p.sub{text-align:center;color:#c8c1df;margin:0 0 25px}
+h2{font-size:20px;margin:22px 0 10px}.tabs{display:flex;gap:10px;margin-bottom:14px}
+button{border:0;border-radius:12px;padding:14px 16px;background:#7657e8;color:white;font-weight:700;font-size:16px;min-height:50px;cursor:pointer}
+button.secondary{background:#352a58}button:disabled{opacity:.65}
+.tabs button{flex:1}textarea{display:block;width:100%;min-height:116px;border:0;border-radius:12px;padding:15px;font-size:16px;resize:vertical;background:#fff;color:#17112f}
+#generate{width:100%;margin-top:14px}#choose{width:100%;margin-top:10px;background:#d8d8df;color:#17112f}
+#status{color:#d7d0f4;min-height:42px;margin:14px 0;text-align:center;line-height:1.45}
+#output{width:100%;display:grid;gap:12px}#output img,#output video{width:100%;max-height:65vh;object-fit:contain;border-radius:14px;background:#090611}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.tile{background:#292143;border-radius:12px;padding:8px;min-width:0}.tile img,.tile video{width:100%;height:120px;object-fit:cover;border-radius:8px;background:#090611}
+.tile small{display:block;overflow-wrap:anywhere;color:#d7d0f4;margin:6px 0}.tile button{width:100%;padding:9px;min-height:38px;font-size:13px}
 .note{font-size:12px;line-height:1.5;color:#b9b1d2;margin-top:22px}
 </style>
 </head>
 <body>
-<h1>✦ AI HUB</h1><p class="sub">Create images and videos with AI</p>
+<h1>✦ AI HUB</h1><p class="sub">Create something amazing</p>
+<h2>Create</h2>
 <div class="tabs"><button id="imageTab">Image</button><button id="videoTab" class="secondary">Video</button></div>
 <textarea id="prompt" placeholder="Describe what you want to create..."></textarea>
-<div style="height:12px"></div><button id="generate" style="width:100%">Generate Image</button>
-<div id="status">Sign in to Puter when prompted to use AI generation.</div><div id="output"></div>
-<p class="note">AI generation is provided by Puter. Sign-in is required. Usage follows Puter's user-pays terms and may consume your account credits or incur charges. Free or unlimited generation is not guaranteed. Generated media can be saved using your browser/device share or download options.</p>
+<input id="file" type="file" accept="image/*" hidden>
+<button id="choose">Choose Image (optional for image-to-video)</button>
+<div id="picked" class="note"></div>
+<button id="generate">Generate Image</button>
+<div id="status">Sign in to Puter when prompted. AI usage may incur charges on your Puter account.</div>
+<div id="output"></div>
+<h2>My Gallery</h2><div id="gallery"></div>
+<p class="note">AI generation is powered by Puter.js. Sign-in is required. Usage follows Puter's user-pays terms and may consume your account credits or incur charges; free or unlimited generation is not guaranteed. Saved items are stored locally in this app's web storage on this device.</p>
 <script src="https://js.puter.com/v2/"></script>
 <script>
-let mode='image';const promptEl=document.getElementById('prompt'),statusEl=document.getElementById('status'),output=document.getElementById('output'),gen=document.getElementById('generate');
-function setMode(m){mode=m;document.getElementById('imageTab').className=m==='image'?'':'secondary';document.getElementById('videoTab').className=m==='video'?'':'secondary';gen.textContent=m==='image'?'Generate Image':'Generate Video';}
-document.getElementById('imageTab').onclick=()=>setMode('image');document.getElementById('videoTab').onclick=()=>setMode('video');
-gen.onclick=async()=>{const prompt=promptEl.value.trim();if(!prompt){statusEl.textContent='Please enter a prompt first.';return;}if(!window.puter){statusEl.textContent='AI service is loading. Please try again in a moment.';return;}
-gen.disabled=true;gen.textContent='Generating…';statusEl.textContent='Connecting to AI service…';output.innerHTML='';
-try{if(mode==='image'){statusEl.textContent='Generating your image…';const result=await puter.ai.txt2img(prompt);output.appendChild(result);result.style.width='100%';result.style.borderRadius='14px';statusEl.textContent='Image ready! Long-press the image to save it.';}
-else{statusEl.textContent='Generating your video. This may take a few minutes…';const result=await puter.ai.txt2vid(prompt);result.controls=true;result.playsInline=true;result.style.width='100%';result.style.borderRadius='14px';output.appendChild(result);statusEl.textContent='Video ready! Use the video menu to download or share.';}}
-catch(e){statusEl.textContent='Could not generate: '+(e&&e.message?e.message:'Please check sign-in and try again.');}
-finally{gen.disabled=false;gen.textContent=mode==='image'?'Generate Image':'Generate Video';}};
+let mode='image',pickedFile=null;
+const $=id=>document.getElementById(id),dbName='ai-hub-gallery-v1';
+function setMode(m){mode=m;$('imageTab').className=m==='image'?'':'secondary';$('videoTab').className=m==='video'?'':'secondary';$('generate').textContent=m==='image'?'Generate Image':'Generate Video';}
+$('imageTab').onclick=()=>setMode('image');$('videoTab').onclick=()=>setMode('video');
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=()=>{pickedFile=$('file').files[0]||null;$('picked').textContent=pickedFile?'Selected: '+pickedFile.name:'';};
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(dbName,1);req.onupgradeneeded=()=>req.result.createObjectStore('media',{keyPath:'id',autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function saveMedia(blob,type,name){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').add({blob,type,name,created:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();await loadGallery();}
+async function loadGallery(){try{const db=await openDB();const items=await new Promise((resolve,reject)=>{const req=db.transaction('media').objectStore('media').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();$('gallery').innerHTML='';items.sort((a,b)=>b.created-a.created).forEach(item=>{const url=URL.createObjectURL(item.blob),tile=document.createElement('div');tile.className='tile';const media=document.createElement(item.type==='video'?'video':'img');media.src=url;if(item.type==='video')media.controls=true;const label=document.createElement('small');label.textContent=item.name;const download=document.createElement('button');download.textContent='Download';download.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=item.name;a.click();};tile.append(media,label,download);$('gallery').append(tile);});}catch(e){$('gallery').textContent='Gallery storage is unavailable in this WebView.';}}
+$('generate').onclick=async()=>{const prompt=$('prompt').value.trim();if(!prompt){$('status').textContent='Please enter a prompt first.';return;}if(!window.puter){$('status').textContent='AI service is loading. Please try again.';return;}
+$('generate').disabled=true;$('status').textContent=mode==='image'?'Generating image…':'Generating video. This can take several minutes…';$('output').innerHTML='';
+try{
+ if(mode==='image'){const img=await puter.ai.txt2img(prompt);$('output').append(img);const response=await fetch(img.src);const blob=await response.blob();await saveMedia(blob,'image','AIHUB_'+Date.now()+'.png');$('status').textContent='Image generated and saved in My Gallery.';}
+ else{const options=pickedFile?{input_reference:pickedFile}:{};const video=await puter.ai.txt2vid(prompt,options);video.controls=true;video.playsInline=true;$('output').append(video);const response=await fetch(video.src);if(!response.ok)throw new Error('Could not retrieve generated video for local saving.');const blob=await response.blob();await saveMedia(blob,'video','AIHUB_'+Date.now()+'.mp4');$('status').textContent='Video generated and saved in My Gallery.';}
+}catch(e){$('status').textContent='Generation failed: '+(e&&e.message?e.message:'Please check Puter sign-in and try again.');}
+finally{$('generate').disabled=false;$('generate').textContent=mode==='image'?'Generate Image':'Generate Video';}};
+loadGallery();
 </script>
 </body></html>
