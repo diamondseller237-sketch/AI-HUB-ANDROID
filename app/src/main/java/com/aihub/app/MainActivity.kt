@@ -63,10 +63,7 @@ class MainActivity : Activity() {
         modeRow.addView(videoButton, LinearLayout.LayoutParams(0, 52, 1f).apply { marginStart = 6 })
         root.addView(modeRow, match(58).apply { topMargin = 12 })
 
-        root.addView(Button(this).apply {
-            text = "Choose image"
-            setOnClickListener { openImagePicker() }
-        }, match(54).apply { topMargin = 8 })
+        root.addView(actionButton("Choose Image") { openImagePicker() }, match(56).apply { topMargin = 10 })
 
         preview = ImageView(this).apply {
             visibility = android.view.View.GONE
@@ -77,14 +74,10 @@ class MainActivity : Activity() {
         }
         root.addView(preview, match(260).apply { topMargin = 8 })
 
-        root.addView(Button(this).apply {
-            text = "Generate"; textSize = 17f; setTextColor(Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(purple)
-            setOnClickListener {
-                val description = prompt.text.toString().trim()
-                status.text = if (description.isEmpty()) "Please enter a prompt first."
-                else "$mode generation is not connected yet. Your prompt is ready; an AI provider still needs to be connected."
-            }
+        root.addView(actionButton("Generate") {
+            val description = prompt.text.toString().trim()
+            status.text = if (description.isEmpty()) "Please enter a prompt first."
+            else "$mode generation is not connected yet. Your prompt is ready; an AI provider still needs to be connected."
         }, match(58).apply { topMargin = 14 })
 
         status = TextView(this).apply {
@@ -115,11 +108,37 @@ class MainActivity : Activity() {
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
     }
 
+    private fun actionButton(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 16f
+        includeFontPadding = false
+        minHeight = 0
+        minimumHeight = 0
+        minWidth = 0
+        minimumWidth = 0
+        setPadding(16, 12, 16, 12)
+        setTextColor(Color.WHITE)
+        backgroundTintList = android.content.res.ColorStateList.valueOf(purple)
+        stateListAnimator = null
+        setOnClickListener { onClick() }
+    }
+
     private fun modeButton(label: String) = Button(this).apply {
-        text = label; isAllCaps = false; setTextColor(Color.WHITE)
+        text = label
+        isAllCaps = false
+        textSize = 15f
+        includeFontPadding = false
+        minHeight = 0
+        minimumHeight = 0
+        minWidth = 0
+        minimumWidth = 0
+        setPadding(10, 10, 10, 10)
+        setTextColor(Color.WHITE)
         backgroundTintList = android.content.res.ColorStateList.valueOf(
             if (label == mode) purple else Color.rgb(55, 48, 82)
         )
+        stateListAnimator = null
     }
 
     private fun selectMode(value: String, imageButton: Button, videoButton: Button) {
