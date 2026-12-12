@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI HUB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#17112f;color:#fff;font-family:Arial,sans-serif}
+h1{text-align:center;margin:12px 0 4px;font-size:32px}p.sub{text-align:center;color:#c8c1df;margin:0 0 24px}
+.tabs{display:flex;gap:10px;margin-bottom:16px}.tabs button{flex:1}
+button{border:0;border-radius:12px;padding:14px;background:#7657e8;color:white;font-weight:bold;font-size:16px}
+button.secondary{background:#352a58}textarea{width:100%;min-height:110px;border:0;border-radius:12px;padding:14px;font-size:16px;resize:vertical}
+#status{color:#d7d0f4;min-height:42px;margin:16px 0;text-align:center}
+#output{width:100%;display:grid;gap:12px}#output img,#output video{width:100%;border-radius:14px;background:#090611}
+.note{font-size:12px;line-height:1.5;color:#b9b1d2;margin-top:22px}
+</style>
+</head>
+<body>
+<h1>✦ AI HUB</h1><p class="sub">Create images and videos with AI</p>
+<div class="tabs"><button id="imageTab">Image</button><button id="videoTab" class="secondary">Video</button></div>
+<textarea id="prompt" placeholder="Describe what you want to create..."></textarea>
+<div style="height:12px"></div><button id="generate" style="width:100%">Generate Image</button>
+<div id="status">Sign in to Puter when prompted to use AI generation.</div><div id="output"></div>
+<p class="note">AI generation is provided by Puter. Sign-in is required. Usage follows Puter's user-pays terms and may consume your account credits or incur charges. Free or unlimited generation is not guaranteed. Generated media can be saved using your browser/device share or download options.</p>
+<script src="https://js.puter.com/v2/"></script>
+<script>
+let mode='image';const promptEl=document.getElementById('prompt'),statusEl=document.getElementById('status'),output=document.getElementById('output'),gen=document.getElementById('generate');
+function setMode(m){mode=m;document.getElementById('imageTab').className=m==='image'?'':'secondary';document.getElementById('videoTab').className=m==='video'?'':'secondary';gen.textContent=m==='image'?'Generate Image':'Generate Video';}
+document.getElementById('imageTab').onclick=()=>setMode('image');document.getElementById('videoTab').onclick=()=>setMode('video');
+gen.onclick=async()=>{const prompt=promptEl.value.trim();if(!prompt){statusEl.textContent='Please enter a prompt first.';return;}if(!window.puter){statusEl.textContent='AI service is loading. Please try again in a moment.';return;}
+gen.disabled=true;gen.textContent='Generating…';statusEl.textContent='Connecting to AI service…';output.innerHTML='';
+try{if(mode==='image'){statusEl.textContent='Generating your image…';const result=await puter.ai.txt2img(prompt);output.appendChild(result);result.style.width='100%';result.style.borderRadius='14px';statusEl.textContent='Image ready! Long-press the image to save it.';}
+else{statusEl.textContent='Generating your video. This may take a few minutes…';const result=await puter.ai.txt2vid(prompt);result.controls=true;result.playsInline=true;result.style.width='100%';result.style.borderRadius='14px';output.appendChild(result);statusEl.textContent='Video ready! Use the video menu to download or share.';}}
+catch(e){statusEl.textContent='Could not generate: '+(e&&e.message?e.message:'Please check sign-in and try again.');}
+finally{gen.disabled=false;gen.textContent=mode==='image'?'Generate Image':'Generate Video';}};
+</script>
+</body></html>
